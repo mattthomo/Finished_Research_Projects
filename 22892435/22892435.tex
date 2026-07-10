@@ -1,0 +1,799 @@
+\documentclass[12pt,preprint]{elsarticle}
+
+\usepackage{lmodern}
+%%%% My spacing
+\usepackage{setspace}
+\setstretch{1.5}
+\DeclareMathSizes{12}{14}{10}{10}
+
+% Wrap around which gives all figures included the [H] command, or places it "here". This can be tedious to code in Rmarkdown.
+\usepackage{float}
+\let\origfigure\figure
+\let\endorigfigure\endfigure
+\renewenvironment{figure}[1][2] {
+    \expandafter\origfigure\expandafter[H]
+} {
+    \endorigfigure
+}
+
+\let\origtable\table
+\let\endorigtable\endtable
+\renewenvironment{table}[1][2] {
+    \expandafter\origtable\expandafter[H]
+} {
+    \endorigtable
+}
+
+
+\usepackage{ifxetex,ifluatex}
+\usepackage{fixltx2e} % provides \textsubscript
+\ifnum 0\ifxetex 1\fi\ifluatex 1\fi=0 % if pdftex
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else % if luatex or xelatex
+  \ifxetex
+    \usepackage{mathspec}
+    \usepackage{xltxtra,xunicode}
+  \else
+    \usepackage{fontspec}
+  \fi
+  \defaultfontfeatures{Mapping=tex-text,Scale=MatchLowercase}
+  \newcommand{\euro}{€}
+\fi
+
+\usepackage{amssymb, amsmath, amsthm, amsfonts}
+
+\def\bibsection{\section*{References}} %%% Make "References" appear before bibliography
+
+
+\usepackage[numbers]{natbib}
+
+\usepackage{longtable}
+\usepackage[margin=2.3cm,bottom=2cm,top=2.5cm, includefoot]{geometry}
+\usepackage{fancyhdr}
+\usepackage[bottom, hang, flushmargin]{footmisc}
+\usepackage{graphicx}
+\numberwithin{equation}{section}
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\setlength{\parindent}{0cm}
+\setlength{\parskip}{1.3ex plus 0.5ex minus 0.3ex}
+\usepackage{textcomp}
+\renewcommand{\headrulewidth}{0.2pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+\usepackage{array}
+\newcolumntype{x}[1]{>{\centering\arraybackslash\hspace{0pt}}p{#1}}
+
+%%%%  Remove the "preprint submitted to" part. Don't worry about this either, it just looks better without it:
+\makeatletter
+\def\ps@pprintTitle{%
+  \let\@oddhead\@empty
+  \let\@evenhead\@empty
+  \let\@oddfoot\@empty
+  \let\@evenfoot\@oddfoot
+}
+\makeatother
+
+ \def\tightlist{} % This allows for subbullets!
+
+\usepackage{hyperref}
+\hypersetup{breaklinks=true,
+            bookmarks=true,
+            colorlinks=true,
+            citecolor=blue,
+            urlcolor=blue,
+            linkcolor=blue,
+            pdfborder={0 0 0}}
+
+
+% The following packages allow huxtable to work:
+\usepackage{siunitx}
+\usepackage{multirow}
+\usepackage{hhline}
+\usepackage{calc}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{caption}
+
+
+\newenvironment{columns}[1][]{}{}
+
+\newenvironment{column}[1]{\begin{minipage}{#1}\ignorespaces}{%
+\end{minipage}
+\ifhmode\unskip\fi
+\aftergroup\useignorespacesandallpars}
+
+\def\useignorespacesandallpars#1\ignorespaces\fi{%
+#1\fi\ignorespacesandallpars}
+
+\makeatletter
+\def\ignorespacesandallpars{%
+  \@ifnextchar\par
+    {\expandafter\ignorespacesandallpars\@gobble}%
+    {}%
+}
+\makeatother
+
+
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+\href{\#cite.\detokenize{#1}}{#2}\nocite{#1}}
+
+\makeatletter
+% allow citations to break across lines
+\let\@cite@ofmt\@firstofone
+% avoid brackets around text for \cite:
+\def\@biblabel#1{}
+\def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+{\begin{list}{}{%
+	\setlength{\itemindent}{0pt}
+	\setlength{\leftmargin}{0pt}
+	\setlength{\parsep}{0pt}
+	% turn on hanging indent if param 1 is 1
+	\ifodd #1
+	\setlength{\leftmargin}{\cslhangindent}
+	\setlength{\itemindent}{-1\cslhangindent}
+	\fi
+	% set entry spacing
+	\setlength{\itemsep}{#2\baselineskip}}}
+{\end{list}}
+
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+
+
+\urlstyle{same}  % don't use monospace font for urls
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{3em}  % prevent overfull lines
+\setcounter{secnumdepth}{5}
+
+%%% Use protect on footnotes to avoid problems with footnotes in titles
+\let\rmarkdownfootnote\footnote%
+\def\footnote{\protect\rmarkdownfootnote}
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+
+%%% Include extra packages specified by user
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{float}
+\usepackage{colortbl}
+\usepackage{pdflscape}
+\usepackage{tabu}
+\usepackage{threeparttable}
+\usepackage{threeparttablex}
+\usepackage[normalem]{ulem}
+\usepackage{makecell}
+\usepackage{xcolor}
+
+%%% Hard setting column skips for reports - this ensures greater consistency and control over the length settings in the document.
+%% page layout
+%% paragraphs
+\setlength{\baselineskip}{12pt plus 0pt minus 0pt}
+\setlength{\parskip}{12pt plus 0pt minus 0pt}
+\setlength{\parindent}{0pt plus 0pt minus 0pt}
+%% floats
+\setlength{\floatsep}{12pt plus 0 pt minus 0pt}
+\setlength{\textfloatsep}{20pt plus 0pt minus 0pt}
+\setlength{\intextsep}{14pt plus 0pt minus 0pt}
+\setlength{\dbltextfloatsep}{20pt plus 0pt minus 0pt}
+\setlength{\dblfloatsep}{14pt plus 0pt minus 0pt}
+%% maths
+\setlength{\abovedisplayskip}{12pt plus 0pt minus 0pt}
+\setlength{\belowdisplayskip}{12pt plus 0pt minus 0pt}
+%% lists
+\setlength{\topsep}{10pt plus 0pt minus 0pt}
+\setlength{\partopsep}{3pt plus 0pt minus 0pt}
+\setlength{\itemsep}{5pt plus 0pt minus 0pt}
+\setlength{\labelsep}{8mm plus 0mm minus 0mm}
+\setlength{\parsep}{\the\parskip}
+\setlength{\listparindent}{\the\parindent}
+%% verbatim
+\setlength{\fboxsep}{5pt plus 0pt minus 0pt}
+
+
+
+\begin{document}
+
+
+
+\begin{frontmatter}  %
+
+\title{A study of gender discrimination in job advertisements in South
+Africa: a text analysis and machine-learning approach}
+
+% Set to FALSE if wanting to remove title (for submission)
+
+
+
+
+\author[Add1]{Matthew Thompson}
+\ead{22892435@sun.ac.za}
+
+
+
+
+
+\address[Add1]{Department of Economics, Stellenbosch University}
+
+
+
+\vspace{1cm}
+
+
+
+
+
+\vspace{0.5cm}
+
+\end{frontmatter}
+
+\setcounter{footnote}{0}
+
+
+
+%________________________
+% Header and Footers
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\pagestyle{fancy}
+\chead{}
+\rhead{(22892435) Data Science 871}
+\lfoot{}
+\rfoot{\footnotesize Page \thepage}
+\lhead{}
+%\rfoot{\footnotesize Page \thepage } % "e.g. Page 2"
+\cfoot{}
+
+%\setlength\headheight{30pt}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%________________________
+
+\headsep 35pt % So that header does not go over title
+
+
+
+
+\section{\texorpdfstring{Introduction
+\label{Intro}}{Introduction }}\label{introduction}
+
+Job advertisements provide signals to work seekers through words and
+phrases used. Some of the tone of these words could perpetuate certain
+norms or forms of discrimination. One example of this pertains to how
+advertisements for jobs in male-dominated fields may have a tendency to
+contain more masculine-coded words to attract individuals with those
+described characteristics (i.e.~males). In this way, gender inequalities
+in labour markets may be maintained.\\
+This paper therefore attempts to explore if this is the case on a
+dataset of job advertisements in South Africa from 2020-2024. Using text
+analysis, this relationship shall be examined. The paper starts with a
+motivation and review of literature in sections \ref{Motivation} and
+\ref{Lit} respectively. Thereafter, exploratory data methods and
+sentiment analysis shall be employed in Section \ref{Data} to examine
+the contrast between text used in advertisements for male- and
+female-dominated fields. A more rigorous statistical modeling approach
+which includes Random Forest estimation to determine the top predictors
+for ads from gendered industries is provided in Section \ref{Modeling}.
+These results will then feed into a logistic regression to
+econometrically show that gender coded words do predict the perceived
+gender of an industry, highlighting that gender discrimination may exist
+in job advertisements. Section \ref{Conclusion} concludes.
+
+\section{\texorpdfstring{Motivation and economic question
+\label{Motivation}}{Motivation and economic question }}\label{motivation-and-economic-question}
+
+As was mentioned in Section \ref{Intro}, the signals received from job
+advertisements can play a big role in labour market dynamics. It can
+help perpetuate norms and subliminal forms of discrimination, with one
+particular area of concern being that of gender discrimination.\\
+This essay aims to supplement existing research on the topic by
+examining the problem in the South African context through the use of
+job advertisement data from the country. This is important as there has
+not been research done to determine if recruiters and job-seekers in
+South Africa experience such discrimination and conservation of gender
+inequality as studies in other countries have shown, particularly with
+an empirical approach which adopts both text analysis and
+machine-learning techniques.
+
+\section{\texorpdfstring{Literature review
+\label{Lit}}{Literature review }}\label{literature-review}
+
+Many sources have been identified which highlight how gender
+discrimination can be permeated in job advertisements using text
+analysis. Existing literature on the topic is presented in the following
+paragraphs, organised in reverse chronological order.\\
+Using a machine learning technique to pick up on bias and discrimination
+in job advertisements, Frissen, Adebayo \& Nanda
+(\citeproc{ref-frissen2023}{2023: 1025}) find that a Random Forest
+classification system achieved the best performance in identifying bias
+and discrimination in this context. The authors developed a list of 524
+unique terms which could be considered biased and discriminatory, with
+this then being partitioned into five categories, namely:
+masculine-coded, feminine-coded, exclusive, LGBTQ-coded, and
+demographic/racial language. They then used this list on a global
+dataset of job advertisements to tag and identify instances of text from
+the five categories in the adverts using a variety of machine-learning
+methods. The study highlighted the frequent occurrences of biased and
+discriminatory language in job advertisements, and necessitates the need
+for similar research in a South African context.\\
+In a study of Mexican employment search websites, advertisements seeking
+personal characteristics stereotypically associated with women
+(e.g.~being more caring and supportive) offered lower salaries than
+those ads which sought more traditionally male characteristics from
+their applicants (\citeproc{ref-arceo2022}{Arceo‐Gomez, Campos‐Vazquez,
+Badillo \& Lopez‐Araiza, 2022: 65}). The authors also made use of a
+random forest algorithm to predict whether adverts, which were supposed
+to be non-targeted, were in fact directed more towards men or women,
+based on the language of the text. Additionally, the paper also found
+that if women were to select into occupations deemed more suitable for
+their gender they would be subject to a gender pay gap. This highlights
+the need for further study in a South African context.\\
+Ningrum, Pansombut \& Ueranantasun (\citeproc{ref-ningrum2020}{2020: 1})
+performs a case study of discrimination in job advertisements in
+Indonesia finding that gender discrimination is the second-most
+recurrent type of discrimination, behind age. The paper uses a
+combination of N-grams and regular expressions to construct a
+discrimination detection method, which was then used in tandem with a
+Boolean retrieval model to match text and phrases. This helped to
+reaffirm the occurrences of subliminally discriminatory job
+advertisements, and how computational methods can be used to further
+examine these relationships.\\
+Not all studies followed a text analysis approach to find that
+advertisement discrimination existed. Kuhn \& Shen
+(\citeproc{ref-kuhn2013gender}{2013}) explore the same question, however
+this time using a maximum likelihood approach to calculate when firms
+will be most likely to engage in gender discrimination. They confirm
+that discrimination does occur in the labour market and will normally
+occur in adverts targeting lower-skilled work. Furthermore gender was
+found to be an important determinant of employment in these low-skills
+jobs, with women being the victims of hiring discrimination in these
+fields of work. Demonstrating that gender discrimination may occur in
+job advertisements supports the rationale for a text analysis approach
+to job adverts in South Africa.\\
+A psychology study by Gaucher, Friesen \& Kay
+(\citeproc{ref-gaucher2011}{2011}) showed that gender-coded words may be
+an institutional-level mechanism for maintaining gender inequality. They
+found this to be the case specifically for male-dominate industries,
+where greater levels of masculine wording was used. They also
+constructed their own job adverts with varying amounts of gendered
+wording in each. In the cases where more masculine wording was present
+than feminine wording, participants perceived that more men would be in
+this occupation. Additionally, women found these occupations to be less
+appealing. This is an important paper as it highlights the inherent
+gender-inequality which can be perpetuated through job advertisements
+with the use of gendered wording.\\
+These papers have all highlighted that gender inequalities in labour
+markets may be sustained through job advertisements. There is, however,
+a research gap on this topic in the South African context. Thus, this
+study can help to fill such a gap.
+
+\section{\texorpdfstring{Exploratory data description and analysis
+\label{Data}}{Exploratory data description and analysis }}\label{exploratory-data-description-and-analysis}
+
+This paper uses data collected from job advertisements on Careers24.com
+(an online South African career portal) from 2020-2024. Variables
+explored in the analysis include salary offered, the job sector/title,
+as well as descriptive text around the nature of the position (which
+will be used as the main source of data for the text analysis). This
+section provides descriptive information around the use of gendered
+words in the dataset through wordclouds and sentiment analysis.\\
+The first form of descriptive analysis involves the compilation of word
+clouds to broadly examine the text surrounding two words of interest,
+namely ``women'' and ``men''. The study limits the analysis to these
+words for simplicity, but it is recognised that many synonyms could have
+been used as alternatives.\\
+Figures \ref{fig1} and \ref{fig2} display the results of the respective
+wordclouds for the searches for the analysed words. In the former,
+certain words appear which potentially perpetuate subliminal biases,
+such as: passionate, family, pregnancy, superman, and magic. The latter
+also contains interesting items, namely: quality, rooted, and
+responsible. These wordclouds emphasise the need for a more in-depth
+analysis of the research question.
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.8\linewidth]{../Data_work/output/fig1} 
+
+}
+
+\caption{Wordcloud showing top words in a 10-word context-window around "women" \label{fig1}}\label{fig:unnamed-chunk-1}
+\end{figure}
+
+\begin{figure}[H]
+
+\includegraphics[width=0.8\linewidth]{./output/fig2} \hfill{}
+
+\caption{Wordcloud showing top words in a 10-word context-window around "men" \label{fig2}}\label{fig:unnamed-chunk-2}
+\end{figure}
+
+A more rigorous analysis begins with a sentiment analysis conducted to
+determine whether adverts with mostly masculine- or feminine-coded words
+contain more positive or negative sentiments. After constructing a
+lexicon of masculine- and feminine-coded words (provided in Appendix
+\ref{AppendixA}) similar to that used in Gaucher \emph{et al.}
+(\citeproc{ref-gaucher2011}{2011})\footnote{Note: some of the words in
+  the lexicon are not complete. This is done to capture the various
+  forms of variations of that word. E.g. ``nurtur'' encapsulates both
+  ``nurturing'' as well as ``nurture''.}, each advert was coded as being
+either masculine, feminine or neutral based on the number of
+gender-coded words which appeared in the text. The bar chart in figure
+\ref{fig3} shows the top 10 most frequently occurring gender-coded
+words. As can be seen, ``support'' had the most mentions in adverts.
+Comparing across genders, four of the top 10 words were feminine-coded
+while the remaining six were masculine-coded.
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.8\linewidth]{./output/fig3} 
+
+}
+
+\caption{Plot showing frequency of gendered words used in the Careers24 job adverts \label{fig3}}\label{fig:unnamed-chunk-3}
+\end{figure}
+
+Equipped with the lexicon and using the Bing sentiment dictionary from
+Silge \& Robinson (\citeproc{ref-tidytext}{2016}), every gendered advert
+was assigned a sentiment score based on the following formula:
+
+\[
+\mathcal{A} = \frac{PositiveWords - NegativeWords}{PositiveWords + NegativeWords}
+\]
+
+This produces a score of between -1 and 1, with negative values
+reflecting a greater number of negative than positive words, and vice
+versa for positive values of \(\mathcal{A}\). Figure \ref{fig4} presents
+the density plot illustrating the distribution of sentiment scores for
+each gendered advert.
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.8\linewidth]{./output/fig4} 
+
+}
+
+\caption{Density plot showing distribution of sentiment scores for gendered adverts \label{fig4}}\label{fig:unnamed-chunk-4}
+\end{figure}
+
+Through this visualisation, the data was clearly not
+normally-distributed. This prompted the use of Wilcoxon rank sum
+testing. The results thereof (found in Appendix \ref{AppendixB})
+favoured the alternative hypothesis of the test which stated that
+feminine ads had a lower location of sentiment score (median) than
+masculine ads. This shows that those ads with a greater count of
+feminine-coded words had a more negative sentiment score than masculine
+ads.\\
+While this method of analysis was not directly indicative of any biases
+which may be present, it illustrated that feminine adverts generally
+have more negative words associated with them than masculine words. This
+highlights the need for further study into the relationship which
+gendered words can have in upholding labour market norms.
+
+\section{\texorpdfstring{Statistical modeling
+\label{Modeling}}{Statistical modeling }}\label{statistical-modeling}
+
+\subsection{Finding top 20 predictors}\label{finding-top-20-predictors}
+
+This section sets out the statistical analysis of the question. Using
+information from International Labour Organization
+(\citeproc{ref-ILO2022}{2022a}) and International Labour Organization
+(\citeproc{ref-ILO_2022}{2022b}) which highlighted male- and
+female-dominated industries, a binary outcome variable for the gender of
+the sector of the job in the advert was created. Thereafter, a random
+forest estimation technique was used to obtain the top 20 most important
+predictors of these outcome variables (gender of the sector associated
+with the advert). These predictors were then fitted onto a logistic
+model, with the same outcome variables, to predict the likelihood of
+each of them being associated with an advert from a male- and
+female-dominated sector separately.\\
+Figure \ref{fig5} plots the top 20 predictors against the mean decrease
+in accuracy (of the model) which occurs if these words were to be
+removed from the model. The mean decrease in accuracy therefore
+represents the importance of the variable (word) in predicting the
+outcome variables. Thus, a higher mean decrease in accuracy signifies
+greater variable importance.\\
+As is seen in the figure, the words ``lead'', ``depend'', ``respon'',
+``child'', and ``honest'' were found to be the five strongest predictors
+in descending order of importance, with the first word being the only
+masculine word in the top five.
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.8\linewidth]{./output/fig5} 
+
+}
+
+\caption{Plot showing variable importance of top 20 predictors obtained from Random Forest model \label{fig5}}\label{fig:unnamed-chunk-5}
+\end{figure}
+
+\subsection{Logistic model}\label{logistic-model}
+
+The logistic regression was limited to the top 10 words in terms of
+variable importance for computational simplicity. Table \ref{tab1} shows
+the results modeling the top five words, while Table \ref{tab2} models
+the subsequent five words. The dependent variable modelled was the
+binary outcome variable for if the ad belonged to a job in a
+typically-male industry. Thus, all positive values indicate that the
+variable had a positive relationship with predicting that the advert
+came from a male industry, and vice versa for negative values and female
+industries.
+
+\begin{table}[!h]
+\centering
+\caption{\label{tab:Logit table 1}Table 1 \label{tab1}}
+\centering
+\fontsize{8}{10}\selectfont
+\begin{tabular}[t]{lc}
+\toprule
+\multicolumn{1}{c}{ } & \multicolumn{1}{c}{Dependent variable: Male industry = 1} \\
+\cmidrule(l{3pt}r{3pt}){2-2}
+Predictor & Estimate\\
+\midrule
+\cellcolor{gray!10}{(Intercept)} & \cellcolor{gray!10}{1.223 (0.008)***}\\
+lead & 0.208 (0.010)***\\
+\cellcolor{gray!10}{depend} & \cellcolor{gray!10}{0.542 (0.020)***}\\
+respon & -0.163 (0.005)***\\
+\cellcolor{gray!10}{child} & \cellcolor{gray!10}{-0.291 (0.053)***}\\
+\addlinespace
+honest & -0.757 (0.040)***\\
+\midrule
+\cellcolor{gray!10}{McFadden's R²} & \cellcolor{gray!10}{0.407}\\
+\arrayrulewidth=0.4pt
+Observations & 83,893\\
+\arrayrulewidth=0.4pt\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The results therefore showed that 80\% of the gendered words were
+significant predictors for the same gender of the industry. This
+supports the hypothesis that the gender-coded words in adverts still
+tend to significantly predict the gender which is traditionally
+associated with a job industry. This can work to reinforce gender
+discrimination in the labour market by permeating societal norms which
+associate traditionally gendered-characteristics (e.g.~men should be
+strong, analytical, and leaders, while women should be caring,
+supportive, and compassionate) with specific jobs and industries. This
+outlines the need for greater awareness around the wording used and the
+implications thereof in job advertisements.
+
+\begin{table}[!h]
+\centering
+\caption{\label{tab:Logit table 2}Table 2 \label{tab2}}
+\centering
+\fontsize{8}{10}\selectfont
+\begin{tabular}[t]{lc}
+\toprule
+\multicolumn{1}{c}{ } & \multicolumn{1}{c}{Dependent variable: Male industry = 1} \\
+\cmidrule(l{3pt}r{3pt}){2-2}
+Predictor & Estimate\\
+\midrule
+\cellcolor{gray!10}{(Intercept)} & \cellcolor{gray!10}{1.228 (0.008)***}\\
+compassion & -0.411 (0.106)***\\
+\cellcolor{gray!10}{connect} & \cellcolor{gray!10}{0.071 (0.027)***}\\
+support & -0.026 (0.005)***\\
+\cellcolor{gray!10}{superior} & \cellcolor{gray!10}{-0.314 (0.069)***}\\
+\addlinespace
+analytical & 0.154 (0.025)***\\
+\midrule
+\cellcolor{gray!10}{McFadden's R²} & \cellcolor{gray!10}{0.396}\\
+\arrayrulewidth=0.4pt
+Observations & 83,893\\
+\arrayrulewidth=0.4pt\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The empirical approaches used in this study are subject to a few
+limitations which should be acknowledged.\\
+One of them is the lack of causal interpretation which can be drawn
+between having gendered words in adverts and discriminatory hiring
+practices. For this, a more thorough look into job advertisements and
+their effects on labour market dynamics is needed.\\
+Another potential limitation is that of only having English-language
+advertisements. In a country like South Africa with many official
+languages, having only one language in the data can fail to capture all
+information on the population. Thus, results are not able to be
+generalised to the broad South African population.\\
+Despite these limitations, the findings produced in this study have
+served to narrow the research gap on this topic and have provided useful
+insights for further research.
+
+\section{\texorpdfstring{Conclusion
+\label{Conclusion}}{Conclusion }}\label{conclusion}
+
+While much has been done to fight gender discrimination in South Africa,
+this paper has shown that subliminal gender discrimination may still
+persist in job advertisements in the country. This can work to maintain
+inequalities in labour markets through societal norms and perceptions
+guided by gendered wording used in adverts.\\
+This paper showed using various elements such as sentiment text
+analysis, Random Forest estimation, and a logistic model that job
+advertisements in South Africa suffer from this inherent form of
+discrimination. While this study suffers from limitations which prevent
+it from giving causal interpretations to the research question, it is
+still beneficial in that it prompts further research and awareness on
+the topic of gender discrimination in job advertisements.
+
+\textbf{Word count: 2171 words}
+
+\newpage
+
+\section*{References}\label{references}
+\addcontentsline{toc}{section}{References}
+
+\phantomsection\label{refs}
+\begin{CSLReferences}{1}{1}
+\bibitem[\citeproctext]{ref-arceo2022}
+Arceo‐Gomez, E.O., Campos‐Vazquez, R.M., Badillo, R.Y. \& Lopez‐Araiza,
+S. 2022. \href{https://doi.org/10.1007/s12122-022-09331-4}{Gender
+stereotypes in job advertisements: What do they imply for the gender
+salary gap?} \emph{Journal of Labor Research}. 43(1):65--102.
+
+\bibitem[\citeproctext]{ref-frissen2023}
+Frissen, R., Adebayo, K.J. \& Nanda, R. 2023.
+\href{https://doi.org/10.1007/s00146-022-01574-0}{A machine learning
+approach to recognize bias and discrimination in job advertisements}.
+\emph{AI and Society}. 38:1025--1038.
+
+\bibitem[\citeproctext]{ref-gaucher2011}
+Gaucher, D., Friesen, J. \& Kay, A.C. 2011. Evidence that gendered
+wording in job advertisements exists and sustains gender inequality.
+\emph{Journal of personality and social psychology}. 101(1):109.
+
+\bibitem[\citeproctext]{ref-ILO2022}
+International Labour Organization. 2022a. {[}Online{]}, Available:
+\url{https://ilostat.ilo.org/blog/where-women-work-female-dominated-occupations-and-sectors/}.
+
+\bibitem[\citeproctext]{ref-ILO_2022}
+International Labour Organization. 2022b. {[}Online{]}, Available:
+\url{https://ilostat.ilo.org/blog/these-occupations-are-dominated-by-women/}.
+
+\bibitem[\citeproctext]{ref-kuhn2013gender}
+Kuhn, P. \& Shen, K. 2013. Gender discrimination in job ads: Evidence
+from {China}. \emph{The Quarterly Journal of Economics}.
+128(1):287--336.
+
+\bibitem[\citeproctext]{ref-ningrum2020}
+Ningrum, P.K., Pansombut, T. \& Ueranantasun, A. 2020.
+\href{https://doi.org/10.1371/journal.pone.0233746}{Text mining of
+online job advertisements to identify direct discrimination during job
+hunting process: A case study in {Indonesia}}. \emph{PLOS ONE}.
+15(6):1--29.
+
+\bibitem[\citeproctext]{ref-tidytext}
+Silge, J. \& Robinson, D. 2016.
+\href{https://doi.org/10.21105/joss.00037}{Tidytext: Text mining and
+analysis using tidy data principles in r}. \emph{Journal of Open Source
+Software}. 1(3).
+
+\end{CSLReferences}
+
+\newpage
+
+\section*{Appendix}\label{appendix}
+\addcontentsline{toc}{section}{Appendix}
+
+\subsection{\texorpdfstring{Appendix A:
+\label{AppendixA}}{Appendix A: }}\label{appendix-a}
+
+\begingroup\fontsize{8}{10}\selectfont
+
+\begin{ThreePartTable}
+\begin{TableNotes}
+\item \textit{Note: } 
+\item Source = Gaucher et al. (2011)
+\end{TableNotes}
+\begin{longtable}[t]{ll}
+\caption{\label{tab:List of gendered words}Lexicon of gendered words \label{apptab1}}\\
+\toprule
+Masculine-Coded Words & Feminine-Coded Words\\
+\midrule
+\endfirsthead
+\caption[]{Lexicon of gendered words \label{apptab1} \textit{(continued)}}\\
+\toprule
+Masculine-Coded Words & Feminine-Coded Words\\
+\midrule
+\endhead
+
+\endfoot
+\bottomrule
+\insertTableNotes
+\endlastfoot
+\cellcolor{gray!10}{active} & \cellcolor{gray!10}{affectionate}\\
+adventurous & child\\
+\cellcolor{gray!10}{aggress} & \cellcolor{gray!10}{cheer}\\
+ambitio & collab\\
+\cellcolor{gray!10}{analytical} & \cellcolor{gray!10}{communal}\\
+\addlinespace
+assert & compassion\\
+\cellcolor{gray!10}{athletic} & \cellcolor{gray!10}{connect}\\
+autonomous & considerate\\
+\cellcolor{gray!10}{battle} & \cellcolor{gray!10}{cooperat}\\
+boast & depend\\
+\addlinespace
+\cellcolor{gray!10}{challeng} & \cellcolor{gray!10}{emotiona}\\
+compet & empath\\
+\cellcolor{gray!10}{confident} & \cellcolor{gray!10}{feel}\\
+courage & flatterable\\
+\cellcolor{gray!10}{decide} & \cellcolor{gray!10}{gentle}\\
+\addlinespace
+decision & honest\\
+\cellcolor{gray!10}{decisive} & \cellcolor{gray!10}{interdependen}\\
+determin & interpersona\\
+\cellcolor{gray!10}{domina} & \cellcolor{gray!10}{kind}\\
+dominant & kinship\\
+\addlinespace
+\cellcolor{gray!10}{driven} & \cellcolor{gray!10}{loyal}\\
+fearless & modesty\\
+\cellcolor{gray!10}{fight} & \cellcolor{gray!10}{nag}\\
+force & nurtur\\
+\cellcolor{gray!10}{greedy} & \cellcolor{gray!10}{pleasant}\\
+\addlinespace
+headstrong & polite\\
+\cellcolor{gray!10}{hierarch} & \cellcolor{gray!10}{quiet}\\
+hostil & respon\\
+\cellcolor{gray!10}{impulsive} & \cellcolor{gray!10}{sensitiv}\\
+independen & submissive\\
+\addlinespace
+\cellcolor{gray!10}{individual} & \cellcolor{gray!10}{support}\\
+intellect & sympath\\
+\cellcolor{gray!10}{lead} & \cellcolor{gray!10}{tender}\\
+logic & together\\
+\cellcolor{gray!10}{objective} & \cellcolor{gray!10}{trust}\\
+\addlinespace
+opinion & understand\\
+\cellcolor{gray!10}{outspoken} & \cellcolor{gray!10}{warm}\\
+persist & whin\\
+\cellcolor{gray!10}{principle} & \cellcolor{gray!10}{yield}\\
+reckless & \\
+\addlinespace
+\cellcolor{gray!10}{selfconfiden} & \cellcolor{gray!10}{}\\
+selfrelian & \\
+\cellcolor{gray!10}{selfsufficien} & \cellcolor{gray!10}{}\\
+stubborn & \\
+\cellcolor{gray!10}{superior} & \cellcolor{gray!10}{}\\
+\addlinespace
+unreasonab & \\*
+\end{longtable}
+\end{ThreePartTable}
+\endgroup{}
+
+\subsection{\texorpdfstring{Appendix B:
+\label{AppendixB}}{Appendix B: }}\label{appendix-b}
+
+\begin{table}[!h]
+\centering
+\caption{\label{tab:Wilcox table}Wilcoxon rank sum test results \label{apptab2}}
+\centering
+\fontsize{10}{12}\selectfont
+\begin{tabular}[t]{>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{6cm}}
+\toprule
+Test Component & Result\\
+\midrule
+\cellcolor{gray!10}{Test Statistic} & \cellcolor{gray!10}{W = 112,413,608}\\
+p-value & 0.000\\
+\cellcolor{gray!10}{Alternative hypothesis} & \cellcolor{gray!10}{True location shift is less than 0}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliography{Tex/ref}
+
+
+
+
+
+\end{document}

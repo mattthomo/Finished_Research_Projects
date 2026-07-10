@@ -1,0 +1,254 @@
+---
+output:
+  md_document:
+    variant: markdown_github
+---
+
+# Purpose
+
+This readme serves as the workflow for my data science project on gender discrimination in job advertisements. 
+Project must contain:
+- Motivation and economic question
+- Lit review
+- Exploratory data description and analysis
+- Statistical modelling
+- Conclusion
+
+
+```{r}
+rm(list = ls()) # Clean your environment:
+gc() # garbage collection - It can be useful to call gc after a large object has been removed, as this may prompt R to return memory to the operating system.
+library(tidyverse)
+library(quanteda)
+library(tidytext)
+library(ggwordcloud)
+pacman::p_load(patchwork, randomForest)
+list.files('./code/', full.names = T, recursive = T) %>% .[grepl('.R', .)] %>% as.list() %>% walk(~source(.))
+```
+
+# Create output folder
+
+First want to create a folder named "output" in working directory to save any output generated in this README.rmd which I want to pull into my Paper.rmd
+
+```{r Create output folder}
+dir.create("output", showWarnings = F)
+```
+
+# Pull in data
+
+```{r Pull data}
+# set timeout to large number so that the following code doesn't fail for because of timing out
+options(timeout = 1e6)
+
+# this code pulls in the csv files from the careers24 dataset which I have saved into a dropbox for replicability
+
+careers_info <- read.csv('https://www.dropbox.com/scl/fi/56pbrvhbnz7uphmhoe79r/ad_info_careers24_2025-03-08.csv?rlkey=o8edxjrakwcucs1bl2attin2v&st=qyf86ryv&dl=1', sep = '|')
+
+careers_text <- read.csv('https://www.dropbox.com/scl/fi/2tcs8iurq6j4i8plicrbh/ad_text_careers24_2025-03-08.csv?rlkey=6qjj7ssdzqc223fnl0cm7yzvu&st=jndqcopd&dl=1', sep = '|')
+```
+
+# Join data
+
+```{r Join data}
+careers_main <- join_careers_data(careers_info)
+```
+
+# Exploratory data analysis
+
+## Wordclouds
+
+### Concordancing
+
+"Concordancing" is where we would like to see what and how words are used in context, or "keywords-in-contexts" analysis. Use `kwic` function from `quanteda` package to see how word 'climate' is used in the text
+
+```{r}
+# First need to tokenise text as `kwic` function only accepts token
+career_tokens <- create_careers_tokens(careers_main)
+```
+
+### Kwic for "women"
+
+```{r Kwic women}
+women_kwic <- kwic(
+    # define text
+    career_tokens,
+    # define search pattern
+    pattern = "women",
+    # define context window size (how many words in string pre- and post-word you want to see)
+    window = 5) %>% 
+    as_tibble()
+```
+
+
+Now want to see the top words. Start by combining pre- and post-context around keyword ("women") into single text column.
+
+```{r Women Pre_post}
+women_pre_post <- get_pre_post(women_kwic)
+```
+
+
+Now use `unnest_tokens()` to break context text into individual tokens (i.e. unigrams). Specify `n = 1` to extract single words, but could be increased to extract bigrams (`n = 2`). Also want to clean up underscore artefacts (in case they appear in n-grams) and remove common stopwords, leaving only meaningful content words surrounding keyword "women"
+
+```{r Women tokens}
+women_tokens <- get_tokens(women_pre_post, 
+                           n = 1)
+```
+
+Now let's create a word cloud of most frequent words used which appeared near the word "women"
+
+```{r Plot women wordcloud}
+plot_save_wordcloud(women_tokens, filepath = "./output/fig1.pdf")
+```
+
+### Now do the same for men
+
+```{r Men wordcloud}
+# get kwic
+men_kwic <- kwic(
+    # define text
+    career_tokens,
+    # define search pattern
+    pattern = "men",
+    # define context window size (how many words in string pre- and post-word you want to see)
+    window = 5) %>% 
+    as_tibble()
+
+# get pre-post
+
+men_pre_post <- get_pre_post(men_kwic)
+
+# tokenise
+
+men_tokens <- get_tokens(men_pre_post, n = 1)
+
+# get and save wordcloud
+plot_save_wordcloud(men_tokens, filepath = "./output/fig2.pdf")
+```
+
+## Sentiment analysis work
+
+```{r Sentiment analysis prep}
+
+ads_tokens_masc_fem <- get_ads_tokens_masc_fem(careers_main)
+
+ad_scores <- get_ad_scores(ads_tokens_masc_fem)
+
+plot_save_ads_word_count(ads_tokens_masc_fem, filepath = "./output/fig3.pdf")
+```
+
+
+Now want to do sentiments analysis on data. Want to see if there are more bad or good words in male vs female ads.
+
+```{r Sentiments analysis prep_2}
+# first code each ad as being either masculine, feminine or neutral
+ads_gendered <- ads_masc_or_fem(ad_scores)
+```
+
+Now perform sentiment analysis by each gender of article. Add ad text back to ad_scores and then unnest text into tokens.
+Use `bing` sentiments to determine relative sentiment per advert
+
+```{r Sentiments analysis plot}
+ad_sentiments <- sentiment_analysis_gendered(ads_gendered)
+
+# now want to plot distribution of sentiments
+
+plot_save_sentiment_distribution(ad_sentiments, 
+                                 filepath = "./output/fig4.pdf")
+```
+
+Shows that data isn't normally distributed. Must filter out for other categories and conduct `wilcox.test` to estimate non-parametrically hypothesis test statistics.
+
+```{r Wilcox test}
+ads_sentiment_list <-  ad_sentiments %>%
+    filter(ad_gender %in% c("masculine", "feminine"))
+
+
+wilcox.test(sentiment ~ ad_gender,
+            data = ads_sentiment_list,
+            alternative = "less")
+
+# to see what null hypothesis means
+tapply(ads_sentiment_list$sentiment, ads_sentiment_list$ad_gender, median)
+```
+
+
+# Statistical Modeling
+
+Start by coding all adverts into male or feminine adverts based on industry proportions from ILO stats
+
+```{r Prep for RF}
+gendered_df <- careers_main %>% 
+    sector_masc_fem() %>% 
+    
+    # don't want to keep unknown adverts
+    filter(job_gender %in% c("male", "female")) 
+```
+
+## Random Forest Modeling
+
+```{r RF}
+# Now is the time to put on the kettle, go for a walk, question life... this code takes a few minutes to run
+model <- run_rf(gendered_df)
+```
+
+Now want to plot and save variable importance graph
+
+```{r Plot RF}
+plot_save_rf_var_importance(model_ = model, filepath = "./output/fig5.pdf")
+```
+
+
+## Conduct logit model
+
+
+```{r Logit models}
+
+df_logit <- create_logit_data(gendered_df)
+
+# save df_logit so that it can be called in the write-up markdown for use in a function
+saveRDS(df_logit, file = "./output/df_logit.rds")
+
+# for top 5 words
+logit_model1 <- glm(male_industry ~ lead + depend + respon + child + honest, 
+                        data = df_logit,
+                        family = binomial)
+
+# for bottom 5 words
+logit_model2 <- glm(male_industry ~ compassion + connect + support + superior + analytical, 
+                        data = df_logit,
+                        family = binomial)
+    
+mod1_with_data <- list(model = logit_model1,
+                       data = model.frame(logit_model1))
+
+# save model to be called into Paper.rmd
+saveRDS(mod1_with_data, "./output/model1.rds")
+
+mod2_with_data <- list(model = logit_model2,
+                       data = model.frame(logit_model2))
+
+# save model to be called into Paper.rmd
+saveRDS(mod2_with_data, "./output/model2.rds")
+```
+
+# Appendix contents
+
+## Create Lexicon of gendered words for Appendix
+
+```{r Appendix A table}
+gendered_words_tibble <- generate_lexicon_tibble()
+
+# save tibble in output folder to be called in the Paper.rmd
+saveRDS(gendered_words_tibble, file = "./output/apptab1.rds")
+```
+
+
+## Create Wilcox test table for Appendix
+
+```{r Appendix B table}
+wilcox_results <- wilcox_table()
+
+# save in output folder to call it in the Paper.rmd
+saveRDS(wilcox_results, file = "./output/apptab2.rds")
+```
+

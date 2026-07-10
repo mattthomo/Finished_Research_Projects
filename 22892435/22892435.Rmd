@@ -1,0 +1,257 @@
+---
+# IMPORTANT: Change settings here, but DO NOT change the spacing.
+# Remove comments and add values where applicable.
+# The descriptions below should be self-explanatory
+
+title: "A study of gender discrimination in job advertisements in South Africa: a text analysis and machine-learning approach"
+subtitle: "(22892435) Data Science 871"
+
+documentclass: "elsarticle"
+
+# --------- Thesis title (Optional - set to FALSE by default).
+# You can move the details below around as you please.
+Thesis_FP: FALSE
+# Entry1: "An unbelievable study with a title spanning multiple lines."
+# Entry2: "\\textbf{Some Guy}" # textbf for bold
+# Entry3: "A thesis submitted toward the degree of Doctor of Philosophy"
+# Uni_Logo: Tex/Logo.png # Place a logo in the indicated location (from your root, e.g. defaults to ~/Tex/Logo.png) and uncomment this line. Leave uncommented for no image
+# Logo_width: 0.3 # If using a logo - use this to set width (size) of image
+# Entry4: "Under the supervision of: \\vfill Prof. Joe Smith and Dr. Frank Smith"
+# Entry5: "Stellenbosch University"
+# Entry6: April 2020
+# Entry7:
+# Entry8:
+
+# --------- Front Page
+# Comment: ----- Follow this pattern for up to 5 authors
+AddTitle: TRUE # Use FALSE when submitting to peer reviewed platform. This will remove author names.
+Author1: "Matthew Thompson"  # First Author - note the thanks message displayed as an italic footnote of first page.
+Ref1: "Department of Economics, Stellenbosch University" # First Author's Affiliation
+Email1: "22892435\\@sun.ac.za" # First Author's Email address
+
+# Author2: "John Smith"
+# Ref2: "Some other Institution, Cape Town, South Africa"
+# Email2: "John\\@gmail.com"
+# CommonAffiliation_12: TRUE # If Author 1 and 2 have a common affiliation. Works with _13, _23, etc.
+
+# Author3: "John Doe"
+# Email3: "Joe\\@gmail.com"
+# 
+# CorrespAuthor_1: TRUE  # If corresponding author is author 3, e.g., use CorrespAuthor_3: TRUE
+# 
+# # Comment out below to remove both. JEL Codes only given if keywords also given.
+# keywords: "Multivariate GARCH \\sep Kalman Filter \\sep Copula" # Use \\sep to separate
+# JELCodes: "L250 \\sep L100"
+
+# ----- Manage headers and footers:
+#BottomLFooter: $Title$
+#BottomCFooter:
+#TopLHeader: \leftmark # Adds section name at topleft. Remove comment to add it.
+BottomRFooter: "\\footnotesize Page \\thepage" # Add a '#' before this line to remove footer.
+addtoprule: TRUE
+addfootrule: TRUE               # Use if footers added. Add '#' to remove line.
+
+# --------- page margins:
+margin: 2.3 # Sides
+bottom: 2 # bottom
+top: 2.5 # Top
+HardSet_layout: TRUE # Hard-set the spacing of words in your document. This will stop LaTeX squashing text to fit on pages, e.g.
+# This is done by hard-setting the spacing dimensions. Set to FALSE if you want LaTeX to optimize this for your paper.
+
+# --------- Line numbers
+linenumbers: FALSE # Used when submitting to journal
+
+# ---------- References settings:
+# You can download cls format here: https://www.zotero.org/ - simply search for your institution. You can also edit and save cls formats here: https://editor.citationstyles.org/about/
+# Hit download, store it in Tex/ folder, and change reference below - easy.
+bibliography: Tex/ref.bib       # Do not edit: Keep this naming convention and location.
+csl: Tex/harvard-stellenbosch-university.csl # referencing format used.
+# By default, the bibliography only displays the cited references. If you want to change this, you can comment out one of the following:
+#nocite: '@*' # Add all items in bibliography, whether cited or not
+# nocite: |  # add specific references that aren't cited
+#  @grinold2000
+#  @Someoneelse2010
+
+# ---------- General:
+RemovePreprintSubmittedTo: TRUE  # Removes the 'preprint submitted to...' at bottom of titlepage
+#Journal: "Journal of Finance"   # Journal that the paper will be submitting to, if RemovePreprintSubmittedTo is set to TRUE.
+toc: FALSE                       # Add a table of contents
+numbersections: TRUE             # Should sections (and thus figures and tables) be numbered?
+fontsize: 12pt                  # Set fontsize
+linestretch: 1.5                # Set distance between lines.
+link-citations: TRUE            # This creates dynamic links to the papers in reference list.
+
+### Adding additional latex packages:
+# header-includes:
+#    - \usepackage{colortbl} # Add additional packages here.
+
+output:
+  pdf_document:
+    keep_tex: TRUE
+    template: Tex/TexDefault.txt
+    fig_width: 3.5 # Adjust default figure sizes. This can also be done in the chunks of the text.
+    fig_height: 3.5
+# <!-- abstract: | -->
+# <!--   Abstract to be written here. The abstract should not be too long and should provide the reader with a good understanding what you are writing about. Academic papers are not like novels where you keep the reader in suspense. To be effective in getting others to read your paper, be as open and concise about your findings here as possible. Ideally, upon reading your abstract, the reader should feel he / she must read your paper in entirety. -->
+---
+
+<!-- First: Set your default preferences for chunk options: -->
+
+<!-- If you want a chunk's code to be printed, set echo = TRUE. message = FALSE stops R printing ugly package loading details in your final paper too. I also suggest setting warning = FALSE and checking for warnings in R, else you might find ugly warnings in your paper. -->
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 6, fig.height = 5, fig.pos="H", fig.pos = 'H')
+# Note: Include = FALSE implies the code is executed, but not printed in your pdf.
+# warning and message = FALSE implies ugly messages and warnings are removed from your pdf.
+# These should be picked up when you execute the command chunks (code sections below) in your rmd, not printed in your paper!
+
+library(tidyverse)
+library(kableExtra)
+
+# Notice that as you are working in a .Rproj file (I am assuming you are) - the relative paths of your directories start at your specified root.
+# This means that when working in a .Rproj file, you never need to use getwd() - it is assumed as your base root automatically.
+
+list.files('./code', full.names = T, recursive = T) %>% .[grepl('.R', .)] %>% as.list() %>% walk(~source(.))
+```
+
+
+<!-- ############################## -->
+<!-- # Start Writing here: -->
+<!-- ############################## -->
+
+# Introduction \label{Intro} 
+
+Job advertisements provide signals to work seekers through words and phrases used. Some of the tone of these words could perpetuate certain norms or forms of discrimination. One example of this pertains to how advertisements for jobs in male-dominated fields may have a tendency to contain more masculine-coded words to attract individuals with those described characteristics (i.e. males). In this way, gender inequalities in labour markets may be maintained.  
+This paper therefore attempts to explore if this is the case on a dataset of job advertisements in South Africa from 2020-2024. Using text analysis, this relationship shall be examined. The paper starts with a motivation and review of literature in sections \ref{Motivation} and \ref{Lit} respectively. Thereafter, exploratory data methods and sentiment analysis shall be employed in Section \ref{Data} to examine the contrast between text used in advertisements for male- and female-dominated fields. A more rigorous statistical modeling approach which includes Random Forest estimation to determine the top predictors for ads from gendered industries is provided in Section \ref{Modeling}. These results will then feed into a logistic regression to econometrically show that gender coded words do predict the perceived gender of an industry, highlighting that gender discrimination may exist in job advertisements. Section \ref{Conclusion} concludes.
+
+# Motivation and economic question \label{Motivation}
+
+As was mentioned in Section \ref{Intro}, the signals received from job advertisements can play a big role in labour market dynamics. It can help perpetuate norms and subliminal forms of discrimination, with one particular area of concern being that of gender discrimination.  
+This essay aims to supplement existing research on the topic by examining the problem in the South African context through the use of job advertisement data from the country. This is important as there has not been research done to determine if recruiters and job-seekers in South Africa experience such discrimination and conservation of gender inequality as studies in other countries have shown, particularly with an empirical approach which adopts both text analysis and machine-learning techniques.
+
+# Literature review \label{Lit}
+
+Many sources have been identified which highlight how gender discrimination can be permeated in job advertisements using text analysis. Existing literature on the topic is presented in the following paragraphs, organised in reverse chronological order.  
+Using a machine learning technique to pick up on bias and discrimination in job advertisements, @frissen2023[p. 1025] find that a Random Forest classification system achieved the best performance in identifying bias and discrimination in this context. The authors developed a list of 524 unique terms which could be considered biased and discriminatory, with this then being partitioned into five categories, namely: masculine-coded, feminine-coded, exclusive, LGBTQ-coded, and demographic/racial language. They then used this list on a global dataset of job advertisements to tag and identify instances of text from the five categories in the adverts using a variety of machine-learning methods. The study highlighted the frequent occurrences of biased and discriminatory language in job advertisements, and necessitates the need for similar research in a South African context.  
+In a study of Mexican employment search websites, advertisements seeking personal characteristics stereotypically associated with women (e.g. being more caring and supportive) offered lower salaries than those ads which sought more traditionally male characteristics from their applicants [@arceo2022 p.65]. The authors also made use of a random forest algorithm to predict whether adverts, which were supposed to be non-targeted, were in fact directed more towards men or women, based on the language of the text. Additionally, the paper also found that if women were to select into occupations deemed more suitable for their gender they would be subject to a gender pay gap. This highlights the need for further study in a South African context.  
+@ningrum2020[p. 1] performs a case study of discrimination in job advertisements in Indonesia finding that gender discrimination is the second-most recurrent type of discrimination, behind age. The paper uses a combination of N-grams and regular expressions to construct a discrimination detection method, which was then used in tandem with a Boolean retrieval model to match text and phrases. This helped to reaffirm the occurrences of subliminally discriminatory job advertisements, and how computational methods can be used to further examine these relationships.  
+Not all studies followed a text analysis approach to find that advertisement discrimination existed. @kuhn2013gender explore the same question, however this time using a maximum likelihood approach to calculate when firms will be most likely to engage in gender discrimination. They confirm that discrimination does occur in the labour market and will normally occur in adverts targeting lower-skilled work. Furthermore gender was found to be an important determinant of employment in these low-skills jobs, with women being the victims of hiring discrimination in these fields of work. Demonstrating that gender discrimination may occur in job advertisements supports the rationale for a text analysis approach to job adverts in South Africa.  
+A psychology study by @gaucher2011 showed that gender-coded words may be an institutional-level mechanism for maintaining gender inequality. They found this to be the case specifically for male-dominate industries, where greater levels of masculine wording was used. They also constructed their own job adverts with varying amounts of gendered wording in each. In the cases where more masculine wording was present than feminine wording, participants perceived that more men would be in this occupation. Additionally, women found these occupations to be less appealing. This is an important paper as it highlights the inherent gender-inequality which can be perpetuated through job advertisements with the use of gendered wording.  
+These papers have all highlighted that gender inequalities in labour markets may be sustained through job advertisements. There is, however, a research gap on this topic in the South African context. Thus, this study can help to fill such a gap.
+
+
+# Exploratory data description and analysis \label{Data}   
+
+This paper uses data collected from job advertisements on Careers24.com (an online South African career portal) from 2020-2024. Variables explored in the analysis include salary offered, the job sector/title, as well as descriptive text around the nature of the position (which will be used as the main source of data for the text analysis). This section provides descriptive information around the use of gendered words in the dataset through wordclouds and sentiment analysis.  
+The first form of descriptive analysis involves the compilation of word clouds to broadly examine the text surrounding two words of interest, namely “women” and “men”. The study limits the analysis to these words for simplicity, but it is recognised that many synonyms could have been used as alternatives.  
+Figures \ref{fig1} and \ref{fig2} display the results of the respective wordclouds for the searches for the analysed words. In the former, certain words appear which potentially perpetuate subliminal biases, such as: passionate, family, pregnancy, superman, and magic. The latter also contains interesting items, namely: quality, rooted, and responsible. These wordclouds emphasise the need for a more in-depth analysis of the research question.
+
+```{r, out.width="80%", fig.align="center", fig.cap='Wordcloud showing top words in a 10-word context-window around "women" \\label{fig1}'}
+knitr::include_graphics("~/Documents/Stellenbosch University/Masters/Data Science/Project/Data_work/output/fig1.pdf")
+```
+
+```{r, out.width="80%", fig.align="left", fig.cap='Wordcloud showing top words in a 10-word context-window around "men" \\label{fig2}'}
+knitr::include_graphics("./output/fig2.pdf")
+```
+
+A more rigorous analysis begins with a sentiment analysis conducted to determine whether adverts with mostly masculine- or feminine-coded words contain more positive or negative sentiments. After constructing a lexicon of masculine- and feminine-coded words (provided in Appendix \ref{AppendixA}) similar to that used in @gaucher2011^[Note: some of the words in the lexicon are not complete. This is done to capture the various forms of variations of that word. E.g. “nurtur” encapsulates both “nurturing” as well as “nurture”.], each advert was coded as being either masculine, feminine or neutral based on the number of gender-coded words which appeared in the text. The bar chart in figure \ref{fig3} shows the top 10 most frequently occurring gender-coded words. As can be seen, “support” had the most mentions in adverts. Comparing across genders, four of the top 10 words were feminine-coded while the remaining six were masculine-coded.
+
+```{r, out.width="80%", fig.align="center", fig.cap="Plot showing frequency of gendered words used in the Careers24 job adverts \\label{fig3}"}
+knitr::include_graphics("./output/fig3.pdf")
+```
+
+Equipped with the lexicon and using the Bing sentiment dictionary from @tidytext, every gendered advert was assigned a sentiment score based on the following formula:
+
+$$
+\mathcal{A} = \frac{PositiveWords - NegativeWords}{PositiveWords + NegativeWords}
+$$
+
+This produces a score of between -1 and 1, with negative values reflecting a greater number of negative than positive words, and vice versa for positive values of $\mathcal{A}$. Figure \ref{fig4} presents the density plot illustrating the distribution of sentiment scores for each gendered advert.
+
+```{r, out.width="80%", fig.align="center", fig.cap="Density plot showing distribution of sentiment scores for gendered adverts \\label{fig4}"}
+knitr::include_graphics("./output/fig4.pdf")
+```
+
+Through this visualisation, the data was clearly not normally-distributed. This prompted the use of Wilcoxon rank sum testing. The results thereof (found in Appendix \ref{AppendixB}) favoured the alternative hypothesis of the test which stated that feminine ads had a lower location of sentiment score (median) than masculine ads. This shows that those ads with a greater count of feminine-coded words had a more negative sentiment score than masculine ads.  
+While this method of analysis was not directly indicative of any biases which may be present, it illustrated that feminine adverts generally have more negative words associated with them than masculine words. This highlights the need for further study into the relationship which gendered words can have in upholding labour market norms.
+
+# Statistical modeling \label{Modeling} 
+
+## Finding top 20 predictors
+
+This section sets out the statistical analysis of the question. Using information from @ILO2022 and @ILO_2022 which highlighted male- and female-dominated industries, a binary outcome variable for the gender of the sector of the job in the advert was created. Thereafter, a random forest estimation technique was used to obtain the top 20 most important predictors of these outcome variables (gender of the sector associated with the advert). These predictors were then fitted onto a logistic model, with the same outcome variables, to predict the likelihood of each of them being associated with an advert from a male- and female-dominated sector separately.  
+Figure \ref{fig5} plots the top 20 predictors against the mean decrease in accuracy (of the model) which occurs if these words were to be removed from the model. The mean decrease in accuracy therefore represents the importance of the variable (word) in predicting the outcome variables. Thus, a higher mean decrease in accuracy signifies greater variable importance.  
+As is seen in the figure, the words “lead”, “depend”, “respon”, “child”, and “honest” were found to be the five strongest predictors in descending order of importance, with the first word being the only masculine word in the top five.  
+ 
+
+```{r, out.width="80%", fig.align="center", fig.cap="Plot showing variable importance of top 20 predictors obtained from Random Forest model \\label{fig5}"}
+knitr::include_graphics("./output/fig5.pdf")
+```
+
+## Logistic model
+
+The logistic regression was limited to the top 10 words in terms of variable importance for computational simplicity. Table \ref{tab1} shows the results modeling the top five words, while Table \ref{tab2} models the subsequent five words. The dependent variable modelled was the binary outcome variable for if the ad belonged to a job in a typically-male industry. Thus, all positive values indicate that the variable had a positive relationship with predicting that the advert came from a male industry, and vice versa for negative values and female industries.   
+
+```{r Logit table 1, results='asis'}
+# Load the complete model object for model 1
+model_obj <- readRDS("./output/model1.rds")
+
+logit_model1 <- model_obj$model
+
+# need this df for create_logit_table2 function to run
+df_logit <- readRDS('./output/df_logit.rds')
+
+create_logit_table2(model = logit_model1, title = "Table 1 \\label{tab1}")
+
+```
+
+The results therefore showed that 80% of the gendered words were significant predictors for the same gender of the industry. This supports the hypothesis that the gender-coded words in adverts still tend to significantly predict the gender which is traditionally associated with a job industry. This can work to reinforce gender discrimination in the labour market by permeating societal norms which associate traditionally gendered-characteristics (e.g. men should be strong, analytical, and leaders, while women should be caring, supportive, and compassionate) with specific jobs and industries. This outlines the need for greater awareness around the wording used and the implications thereof in job advertisements.   
+
+```{r Logit table 2, results='asis'}
+# Load complete model object for model 2
+model_obj2 <- readRDS("./output/model2.rds")
+
+logit_model2 <- model_obj2$model
+
+create_logit_table2(model = logit_model2, title = "Table 2 \\label{tab2}")
+```
+
+The empirical approaches used in this study are subject to a few limitations which should be acknowledged.  
+One of them is the lack of causal interpretation which can be drawn between having gendered words in adverts and discriminatory hiring practices. For this, a more thorough look into job advertisements and their effects on labour market dynamics is needed.  
+Another potential limitation is that of only having English-language advertisements. In a country like South Africa with many official languages, having only one language in the data can fail to capture all information on the population. Thus, results are not able to be generalised to the broad South African population.  
+Despite these limitations, the findings produced in this study have served to narrow the research gap on this topic and have provided useful insights for further research.
+
+# Conclusion \label{Conclusion} 
+
+While much has been done to fight gender discrimination in South Africa, this paper has shown that subliminal gender discrimination may still persist in job advertisements in the country. This can work to maintain inequalities in labour markets through societal norms and perceptions guided by gendered wording used in adverts.  
+This paper showed using various elements such as sentiment text analysis, Random Forest estimation, and a logistic model that job advertisements in South Africa suffer from this inherent form of discrimination. While this study suffers from limitations which prevent it from giving causal interpretations to the research question, it is still beneficial in that it prompts further research and awareness on the topic of gender discrimination in job advertisements. 
+
+**Word count: 2171 words**
+
+\newpage
+
+# References {-}
+
+<div id="refs"></div>
+
+\newpage
+
+# Appendix {-}
+
+## Appendix A:  \label{AppendixA} 
+
+```{r List of gendered words, results='asis'}
+gender_tab <- readRDS("./output/apptab1.rds")
+
+visualise_lexicon(gender_tab, title = "Lexicon of gendered words \\label{apptab1}")
+```
+
+
+## Appendix B:  \label{AppendixB} 
+
+```{r Wilcox table, results='asis'}
+wilcox_table <- readRDS("./output/apptab2.rds")
+
+visualise_wilcox_table(wilcox_table, title = "Wilcoxon rank sum test results \\label{apptab2}")
+```
+
